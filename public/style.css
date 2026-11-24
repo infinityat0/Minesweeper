@@ -1,0 +1,97 @@
+:root {
+  --cell: 34px;
+  --cover: #b9c6d2;
+  --cover-hi: #d6e0e8;
+  --open: #eef1f3;
+  --grid: #93a3b1;
+  --n1: #1f5fbf;
+  --n2: #2b7a3d;
+  --n3: #c0392b;
+  --n4: #4a2a9a;
+  --n5: #8a3b12;
+  --n6: #1b7f86;
+  --n7: #222;
+  --n8: #666;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cover: #4a5563;
+    --cover-hi: #5c6878;
+    --open: #2a2e34;
+    --grid: #1b1e22;
+    --n1: #79aaf2;
+    --n2: #7ccc8c;
+    --n3: #f2877b;
+    --n4: #b69af2;
+    --n5: #e6a372;
+    --n6: #6fd3da;
+    --n7: #ddd;
+    --n8: #aaa;
+  }
+}
+
+main { max-width: 1080px; }
+
+.board-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  gap: 2px;
+  padding: 2px;
+  background: var(--grid);
+  border-radius: 8px;
+  width: max-content;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  border: none;
+  padding: 0;
+  border-radius: 4px;
+  background: linear-gradient(145deg, var(--cover-hi), var(--cover));
+  font: 700 calc(var(--cell) * 0.55) / 1 system-ui, sans-serif;
+  cursor: pointer;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:hover:not(.open) { filter: brightness(1.07); }
+.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; position: relative; z-index: 1; }
+
+.cell.open { background: var(--open); cursor: default; }
+.cell.open.num { cursor: pointer; }
+.cell.mine { background: var(--open); }
+.cell.exploded { background: var(--bad); }
+.cell.wrong { background: var(--open); text-decoration: line-through; }
+
+.n1 { color: var(--n1); }
+.n2 { color: var(--n2); }
+.n3 { color: var(--n3); }
+.n4 { color: var(--n4); }
+.n5 { color: var(--n5); }
+.n6 { color: var(--n6); }
+.n7 { color: var(--n7); }
+.n8 { color: var(--n8); }
+
+@media (max-width: 420px) {
+  :root { --cell: 30px; }
+  .board[data-level="medium"] { --cell: 20px; gap: 1px; }
+}
+@media (min-width: 421px) and (max-width: 700px) {
+  .board[data-level="medium"] { --cell: 26px; }
+}
+.board[data-level="hard"] { --cell: 28px; }
+@media (max-width: 700px) {
+  .board[data-level="hard"] { --cell: 26px; }
+}

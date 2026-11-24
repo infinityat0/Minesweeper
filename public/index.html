@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minesweeper</title>
+    <meta name="description" content="Clear the minefield using the numbers as clues." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='55' r='30' fill='%2324211d'/><rect x='46' y='8' width='8' height='22' fill='%2324211d'/></svg>" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Minesweeper</h1>
+        <p class="tagline">Clear the field. The numbers count nearby mines.</p>
+      </header>
+
+      <div class="controls">
+        <select id="level" aria-label="Difficulty">
+          <option value="easy">Easy · 9×9</option>
+          <option value="medium">Medium · 16×16</option>
+          <option value="hard">Hard · 30×16</option>
+        </select>
+        <button id="new" type="button" class="btn primary">New game</button>
+      </div>
+
+      <section class="stats" aria-label="Game status">
+        <div><span class="label">Mines left</span><span id="mines" class="value">0</span></div>
+        <div><span class="label">Time</span><span id="time" class="value">0</span></div>
+        <div><span class="label">Best</span><span id="best" class="value">–</span></div>
+      </section>
+
+      <div class="board-scroll">
+        <div id="board" class="board" role="grid" aria-label="Minefield"></div>
+      </div>
+
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+
+      <div class="controls">
+        <button id="flagMode" type="button" class="btn" aria-pressed="false">🚩 Flag mode</button>
+      </div>
+
+      <details class="rules">
+        <summary>How to play</summary>
+        <ul>
+          <li>Click a square to uncover it. Your first click is always safe.</li>
+          <li>A number shows how many of the eight surrounding squares hide a mine.</li>
+          <li>Right-click, long-press, or turn on Flag mode to mark a mine.</li>
+          <li>Click an uncovered number whose mines are all flagged to open the rest of its neighbours.</li>
+          <li>Keyboard: arrow keys move, Enter or Space uncovers, F flags.</li>
+          <li>Uncover every safe square to win.</li>
+        </ul>
+      </details>
+    </main>
+  </body>
+</html>
