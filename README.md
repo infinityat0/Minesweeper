@@ -1,31 +1,58 @@
 # Minesweeper
 
-Classic Minesweeper in the browser. Three difficulty levels, a safe first
-click, flags (right-click, long-press, or Flag mode on touch screens),
-chording, keyboard play, and best times saved per level.
+Classic Minesweeper for the browser and Android. Three difficulty levels, a
+safe first click, flags, chording, and best times saved per level.
 
-## Play locally
-
-No build step. Serve `public/` over HTTP (ES modules don't load from `file://`):
-
-```sh
-npm start          # or: python3 -m http.server -d public
+```
+web/       the browser game (static site, no build step)
+android/   native Android app (Kotlin + Jetpack Compose)
 ```
 
-## Test
+Both versions share the same rules: `android/.../game/Game.kt` is a direct
+port of `web/public/engine.js`, and its tests mirror `web/test/engine.test.js`.
+
+## Web
+
+Flags via right-click, long-press, or Flag mode on touch screens; full
+keyboard play.
 
 ```sh
+cd web
+npm start          # or: python3 -m http.server -d public
 npm test           # Node 18+, built-in test runner
 ```
 
-## Layout
+Serve `public/` over HTTP (ES modules don't load from `file://`).
 
-- `public/engine.js` – pure game rules (mine placement, flood reveal, flags, chording, win/loss)
-- `public/main.js` – UI: rendering, input (mouse, touch, keyboard), timer, best times
-- `public/index.html`, `public/base.css`, `public/style.css` – page and styling (light and dark)
-- `test/` – engine tests
+- `web/public/engine.js` – pure game rules (mine placement, flood reveal, flags, chording, win/loss)
+- `web/public/main.js` – UI: rendering, input (mouse, touch, keyboard), timer, best times
+- `web/public/index.html`, `base.css`, `style.css` – page and styling (light and dark)
+- `web/test/` – engine tests
 
-## Deploy
+### Deploy
 
-Static site; `vercel.json` serves `public/` with no build. Import the
-repository in Vercel, or run `vercel --prod`.
+Static site; the root `vercel.json` serves `web/public/` with no build.
+Import the repository in Vercel, or run `vercel --prod` from the repo root.
+
+## Android
+
+Tap to uncover, long-press (or Flag mode) to flag, tap a number to chord.
+In portrait the 30×16 Hard board is turned sideways so it fits a phone.
+Follows the system light/dark theme. Requires Android 8.0 (API 26) or later.
+
+Open `android/` in Android Studio, or from the command line (JDK 17+ and the
+Android SDK, with `ANDROID_HOME` or `android/local.properties` pointing at it):
+
+```sh
+cd android
+./gradlew installDebug        # build and install on a connected device/emulator
+./gradlew testDebugUnitTest   # engine tests + Robolectric UI tests
+./gradlew assembleRelease     # minified release APK (sign it before distributing)
+```
+
+The UI tests save screenshots to `android/app/build/screenshots/`.
+
+- `app/src/main/java/.../game/Game.kt` – the rules, no Android dependencies
+- `app/src/main/java/.../ui/MinesweeperViewModel.kt` – game state, timer, best times
+- `app/src/main/java/.../ui/MinesweeperScreen.kt` – Compose UI
+- `app/src/main/java/.../ui/Theme.kt` – colours from the web version, light and dark
