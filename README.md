@@ -11,6 +11,13 @@ android/   native Android app (Kotlin + Jetpack Compose)
 Both versions share the same rules: `android/.../game/Game.kt` is a direct
 port of `web/public/engine.js`, and its tests mirror `web/test/engine.test.js`.
 
+## Download for Android
+
+**[Download Minesweeper.apk](https://github.com/infinityat0/Minesweeper/releases/latest/download/Minesweeper.apk)** (Android 8.0+).
+Open it on your phone and allow installing from your browser or file manager when asked.
+Every change to `android/` on `master` publishes a new build to
+[Releases](https://github.com/infinityat0/Minesweeper/releases) via `.github/workflows/android-release.yml`.
+
 ## Web
 
 Flags via right-click, long-press, or Flag mode on touch screens; full
