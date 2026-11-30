@@ -3,6 +3,7 @@ import { LEVELS, chord, createGame, flagsPlaced, index, reveal, toggleFlag } fro
 const $ = (id) => document.getElementById(id);
 const boardEl = $("board");
 const levelEl = $("level");
+const wrapEl = $("boardWrap");
 const minesEl = $("mines");
 const timeEl = $("time");
 const bestEl = $("best");
@@ -13,6 +14,7 @@ const LONG_PRESS_MS = 400;
 
 let game;
 let level = "easy";
+let transposed = false;
 let cells = [];
 let focus = [0, 0];
 let flagMode = false;
@@ -53,22 +55,49 @@ function startTimer() {
   timer = setInterval(() => (timeEl.textContent = elapsed()), 250);
 }
 
+function setLevel(value) {
+  level = value;
+  for (const b of levelEl.children) b.setAttribute("aria-checked", String(b.dataset.level === value));
+}
+
 function newGame() {
   stopTimer();
   startedAt = 0;
-  level = levelEl.value;
   game = createGame(LEVELS[level]);
   focus = [0, 0];
   storage.set("minesweeper.level", level);
   buildBoard();
-  setMessage("Click any square to start.");
+  setMessage(startMessage());
   render();
+}
+
+const touch = matchMedia("(pointer: coarse)");
+const portrait = matchMedia("(orientation: portrait)");
+const startMessage = () =>
+  touch.matches ? "Tap any square to start. Long-press to flag." : "Click any square to start. Right-click to flag.";
+let showingStart = true;
+
+// Like the Android app: wide boards are drawn transposed in portrait so they
+// fit a phone screen. Engine coordinates never change, only where a cell is drawn.
+function layout() {
+  transposed = portrait.matches && game.cols > game.rows;
+  const dCols = transposed ? game.rows : game.cols;
+  const gap = 2;
+  const avail = wrapEl.clientWidth - 8 - 2 * gap;
+  const max = touch.matches ? 44 : 36;
+  const cell = Math.max(20, Math.min(max, Math.floor((avail - gap * (dCols - 1)) / dCols)));
+  boardEl.style.setProperty("--cell", `${cell}px`);
+  boardEl.style.setProperty("--cols", dCols);
+  cells.forEach((btn, i) => {
+    const r = Math.floor(i / game.cols);
+    const c = i % game.cols;
+    btn.style.gridRow = (transposed ? c : r) + 1;
+    btn.style.gridColumn = (transposed ? r : c) + 1;
+  });
 }
 
 function buildBoard() {
   boardEl.replaceChildren();
-  boardEl.style.setProperty("--cols", game.cols);
-  boardEl.dataset.level = level;
   cells = [];
   for (let r = 0; r < game.rows; r++) {
     for (let c = 0; c < game.cols; c++) {
@@ -82,9 +111,11 @@ function buildBoard() {
       boardEl.append(btn);
     }
   }
+  layout();
 }
 
 function setMessage(text, kind = "") {
+  showingStart = text === startMessage();
   messageEl.textContent = text;
   messageEl.className = `message ${kind}`;
 }
@@ -143,7 +174,7 @@ function afterMove() {
     }
   } else if (game.status === "lost") {
     stopTimer();
-    setMessage("Boom. You hit a mine. Press New game to try again.", "lose");
+    setMessage("Boom. You hit a mine.", "lose");
   } else {
     setMessage("");
   }
@@ -208,8 +239,10 @@ boardEl.addEventListener("contextmenu", (e) => {
 });
 
 boardEl.addEventListener("keydown", (e) => {
-  const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  let step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
   if (step) {
+    // Arrows follow what is on screen, so swap axes when the board is transposed.
+    if (transposed) step = [step[1], step[0]];
     e.preventDefault();
     const r = Math.min(game.rows - 1, Math.max(0, focus[0] + step[0]));
     const c = Math.min(game.cols - 1, Math.max(0, focus[1] + step[1]));
@@ -226,11 +259,29 @@ boardEl.addEventListener("keydown", (e) => {
 flagModeBtn.addEventListener("click", () => {
   flagMode = !flagMode;
   flagModeBtn.setAttribute("aria-pressed", String(flagMode));
+  flagModeBtn.textContent = flagMode ? "🚩 Flag mode on" : "🚩 Flag mode";
 });
 
 $("new").addEventListener("click", newGame);
-levelEl.addEventListener("change", newGame);
+levelEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-level]");
+  if (!btn) return;
+  setLevel(btn.dataset.level);
+  newGame();
+});
+
+let resizeFrame = 0;
+const relayout = () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (!game) return;
+    layout();
+    if (showingStart) setMessage(startMessage());
+  });
+};
+addEventListener("resize", relayout);
+portrait.addEventListener("change", relayout);
 
 const savedLevel = storage.get("minesweeper.level");
-if (savedLevel && LEVELS[savedLevel]) levelEl.value = savedLevel;
+setLevel(savedLevel && LEVELS[savedLevel] ? savedLevel : "easy");
 newGame();

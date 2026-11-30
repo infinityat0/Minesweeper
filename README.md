@@ -21,7 +21,9 @@ Every change to `android/` on `master` publishes a new build to
 ## Web
 
 Flags via right-click, long-press, or Flag mode on touch screens; full
-keyboard play.
+keyboard play. Like the Android app, the wide Hard board is shown transposed
+(16 wide, 30 tall) on portrait screens so it fits a phone without sideways
+scrolling; arrow keys still move in the direction you see.
 
 ```sh
 cd web

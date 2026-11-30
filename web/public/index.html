@@ -14,16 +14,12 @@
     <main>
       <header>
         <h1>Minesweeper</h1>
-        <p class="tagline">Clear the field. The numbers count nearby mines.</p>
       </header>
 
-      <div class="controls">
-        <select id="level" aria-label="Difficulty">
-          <option value="easy">Easy · 9×9</option>
-          <option value="medium">Medium · 16×16</option>
-          <option value="hard">Hard · 30×16</option>
-        </select>
-        <button id="new" type="button" class="btn primary">New game</button>
+      <div id="level" class="segmented" role="radiogroup" aria-label="Difficulty">
+        <button type="button" role="radio" data-level="easy" aria-checked="true" title="9×9, 10 mines">Easy</button>
+        <button type="button" role="radio" data-level="medium" aria-checked="false" title="16×16, 40 mines">Medium</button>
+        <button type="button" role="radio" data-level="hard" aria-checked="false" title="30×16, 99 mines">Hard</button>
       </div>
 
       <section class="stats" aria-label="Game status">
@@ -32,7 +28,7 @@
         <div><span class="label">Best</span><span id="best" class="value">–</span></div>
       </section>
 
-      <div class="board-scroll">
+      <div class="board-scroll" id="boardWrap">
         <div id="board" class="board" role="grid" aria-label="Minefield"></div>
       </div>
 
@@ -40,15 +36,16 @@
 
       <div class="controls">
         <button id="flagMode" type="button" class="btn" aria-pressed="false">🚩 Flag mode</button>
+        <button id="new" type="button" class="btn tonal">New game</button>
       </div>
 
       <details class="rules">
         <summary>How to play</summary>
         <ul>
-          <li>Click a square to uncover it. Your first click is always safe.</li>
+          <li>Click or tap a square to uncover it. Your first move is always safe.</li>
           <li>A number shows how many of the eight surrounding squares hide a mine.</li>
           <li>Right-click, long-press, or turn on Flag mode to mark a mine.</li>
-          <li>Click an uncovered number whose mines are all flagged to open the rest of its neighbours.</li>
+          <li>Tap an uncovered number whose mines are all flagged to open the rest of its neighbours.</li>
           <li>Keyboard: arrow keys move, Enter or Space uncovers, F flags.</li>
           <li>Uncover every safe square to win.</li>
         </ul>
